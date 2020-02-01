@@ -13,8 +13,9 @@
 
 def match_cam_time(events, frame_times):
     """
-    Helper function for mapping ephys events to camera times. For each event in events, we return the nearest
-    camera frame before the event.
+    Helper function for mapping ephys events to camera times. For each
+    event in events, we return the nearest camera frame before the
+    event.
 
 
     Parameters
@@ -24,7 +25,8 @@ def match_cam_time(events, frame_times):
         Events of interest. Sampled at a higher rate than frame_times.
 
      frame_times : 1D numpy array
-        Timepoints of camera frames to be assigned to events. Sampled at a lower rate than events.
+        Timepoints of camera frames to be assigned to events. Sampled
+    at a lower rate than events.
 
     """
     from numpy import array
@@ -42,7 +44,8 @@ def match_cam_time(events, frame_times):
 
 def chop_trials(signal, thr=2000):
     """
-    For each unique value in the input signal, return the start and stop of each epoch corresponding to that value.
+    For each unique value in the input signal, return the start and
+    stop of each epoch corresponding to that value.
 
 
     Parameters
@@ -76,8 +79,8 @@ def chop_trials(signal, thr=2000):
 
 def estimate_onset(signal, threshold, duration):
     """
-    Find indices in a vector when the values first cross a threshold. Useful when e.g. finding onset times for
-    a ttl signal.
+    Find indices in a vector when the values first cross a threshold.
+    Useful when e.g. finding onset times for a ttl signal.
 
 
     Parameters
@@ -225,7 +228,9 @@ def estimate_peaks(signal, dead_time):
 
 
 def load(in_file, num_channels=10, memmap=False):
-    """Load multichannel binary data from disk, return as a [channels,samples] sized numpy array
+    """
+    Load multichannel binary data from disk, return as a
+    [channels,samples] sized numpy array
     """
     from numpy import fromfile, float32
 
@@ -259,11 +264,13 @@ def estimate_threshold(signal, window=180000, scaling=1.6, lower_percentile=0.01
         Step size / window length for the resulting threshold.
 
     scaling : float or int
-        scaling factor applied to estimated spread of the noise distribution of vec. Sets magnitude of threshold
-        relative to the estimated upper bound of the noise distribution.
+        scaling factor applied to estimated spread of the noise
+        distribution of vec. Sets magnitude of threshold relative to
+    the estimated upper bound of the noise distribution.
 
     lower_percentile : float
-        Percentile of signal to use when estimating the lower bound of the noise distribution.
+        Percentile of signal to use when estimating the lower bound of
+    the noise distribution.
     """
     from numpy import zeros, percentile, arange, median
 
