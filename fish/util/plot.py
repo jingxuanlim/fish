@@ -12,6 +12,7 @@
 
 
 from ..util.roi import ROI
+from tqdm.auto import tqdm
 
 
 def proj_plot(
@@ -400,3 +401,16 @@ class RoiDrawing(object):
         current_roi.reset()
         current_line.set_data(current_roi.x, current_roi.y)
         current_line.figure.canvas.draw()
+
+    def draw_rois(self, axes):
+        for roi in self.rois:
+            axes.plot(roi.x, roi.y)
+
+    def get_masks(self):
+
+        self.masks = [roi.get_mask() for roi in self.rois]
+
+
+    def set_rois(self, list_of_rois):
+
+        self.rois = [ROI(image=self.image_data, x=roi.x, y=roi.y) for roi in tqdm(list_of_rois)]

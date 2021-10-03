@@ -26,13 +26,21 @@ def _tif_writer(tif_path, image):
     imsave(tif_path, image)
 
 
-def _stack_reader(stack_path, roi=None):
+def _stack_reader(stack_path, roi=None, hi_res_zstep=1.0):
     from numpy import fromfile, memmap
-    from os.path import sep, split
+    from os.path import sep, split, isfile
     from fish.image.zds import get_metadata
 
-    param_file = split(stack_path)[0] + sep + "ch0.xml"
+    #
+    for filename in ["ch0.xml", "ch0_cam0.xml", "ch0_cam1.xml"]:
+        param_file = split(stack_path)[0] + sep + filename
+        if isfile(param_file): break
+
     dims = get_metadata(param_file)["dimensions"][::-1]
+
+    if 'Hi_Res.stack' in stack_path:
+        z_step = get_metadata(param_file)["z_step"]
+        dims[0] = ((dims[0]-1) * (z_step / hi_res_zstep)) + 1  ## find thickness, divide by hi res z_step and add 1
 
     if roi is not None:
         im = memmap(stack_path, dtype="uint16", shape=dims, mode="r")[roi]
@@ -179,6 +187,12 @@ def write_image(fname, data):
     # Get the file extension for this file, assuming it is the last continuous string after the last period
     fmt = fname.split(".")[-1]
     return writers[fmt](fname, data)
+
+def write_txy_image2tiff(arr, savename):
+    
+    import imageio
+
+    imageio.mimwrite(savename,arr)    
 
 
 def to_dask(fnames,dset_name='default'):

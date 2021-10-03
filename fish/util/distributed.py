@@ -12,12 +12,16 @@
 
 
 def get_jobqueue_cluster(
-    walltime="12:00",
-    cores=1,
-    local_directory=None,
-    memory="16GB",
-    env_extra=None,
-    **kwargs
+        walltime="12:00",
+        cores=1,
+        processes=1,
+        local_directory=None,
+        memory="16GB",
+        extra=None,
+        env_extra=None,
+        job_extra=['-o /dev/null'],
+        verbose=False,
+        **kwargs
 ):
     """
     Instantiate a dask_jobqueue cluster using the LSF scheduler on the Janelia Research Campus compute cluster.
@@ -30,25 +34,34 @@ def get_jobqueue_cluster(
     from dask_jobqueue import LSFCluster
     import os
 
+    # scipy and numpy use environment variables to know how many threads they are allowed to use.
+    # You will need to set these accordingly if you want to use multithreading
     if env_extra is None:
         env_extra = [
-            "export NUM_MKL_THREADS=1",
-            "export OPENBLAS_NUM_THREADS=1",
-            "export OPENMP_NUM_THREADS=1",
-            "export OMP_NUM_THREADS=1",
+            f"export NUM_MKL_THREADS={cores//processes}",
+            f"export OPENBLAS_NUM_THREADS={cores//processes}",
+            f"export OPENMP_NUM_THREADS={cores//processes}",
+            f"export OMP_NUM_THREADS={cores//processes}",
         ]
 
     if local_directory is None:
         local_directory = "/scratch/" + os.environ["USER"] + "/"
 
+    if verbose:
+        print(f'num(cores): {cores}')
+        print(f'memory: {memory}')
+        print(f'num(processes): {processes}')
+    
     cluster = LSFCluster(
-        queue="normal",
+        queue="local",
         walltime=walltime,
         cores=cores,
+        processes=processes,
         local_directory=local_directory,
         memory=memory,
+        extra=extra,
         env_extra=env_extra,
-        job_extra=['-o /dev/null'],
+        job_extra=job_extra,
         **kwargs
     )
     return cluster
