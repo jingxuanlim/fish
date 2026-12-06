@@ -69,7 +69,7 @@ def baseline(data, window, percentile, downsample=1, axis=-1):
         bl = percentile_filter(data, percentile=percentile, size=size)
 
     else:
-        data_ds = data[slices]
+        data_ds = data[*slices]
         print('data_ds: ', data_ds.shape)
         baseline_ds = percentile_filter(data_ds, percentile=percentile, size=size)
         interper = interp1d(
